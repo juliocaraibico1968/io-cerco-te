@@ -71,6 +71,44 @@ footer{background:#29243b;color:white;text-align:center;padding:25px}
 <p>© 2026 Io cerco te</p>
 <p>Rispetto, inclusione e amore per tutti.</p>
 </footer>
-sb_publishable_FDKgGzukyzSUB2vax3nOJw_K2zUMMJy
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient = window.supabase.createClient(
+  "https://akrfzqgirqnwfkspeote.supabase.co",
+  "INCOLLA_QUI_LA_TUA_PUBLISHABLE_KEY"
+);
+
+const form = document.querySelector("form");
+
+form.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const inputs = form.querySelectorAll("input");
+  const selects = form.querySelectorAll("select");
+
+  const nome = inputs[0].value.trim();
+  const email = inputs[1].value.trim();
+  const password = inputs[2].value;
+
+  const { error } = await supabaseClient.auth.signUp({
+    email: email,
+    password: password,
+    options: {
+      data: {
+        name: nome,
+        gender: selects[0].value,
+        looking_for: selects[1].value
+      }
+    }
+  });
+
+  if (error) {
+    alert("Errore: " + error.message);
+  } else {
+    alert("Registrazione avviata! Controlla la tua email.");
+    form.reset();
+  }
+});
+</script>
 </body>
 </html>
