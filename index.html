@@ -87,6 +87,15 @@ footer{background:#29243b;color:white;text-align:center;padding:25px}
   <h2>Benvenuto nella tua area personale</h2>
   <p>Il tuo spazio su Io cerco te.</p>
   <button id="logoutButton" type="button">Esci</button>
+    <h3>Modifica il tuo profilo</h3>
+
+<form id="profileForm">
+  <input id="profileName" type="text" placeholder="Nome">
+  <input id="profileCity" type="text" placeholder="Città">
+  <input id="profileAge" type="number" placeholder="Età">
+  <textarea id="profileDescription" placeholder="Descrizione"></textarea>
+  <button type="submit">Salva profilo</button>
+</form>
 </section>
   <footer>
 <p>© 2026 Io cerco te</p>
@@ -150,6 +159,35 @@ loginForm.addEventListener("submit", async function(event) {
 document.getElementById("areaPersonale").style.display = "block";
 document.getElementById("accesso").style.display = "none";
 document.getElementById("iscriviti").style.display = "none";
+  }
+});
+  const profileForm = document.getElementById("profileForm");
+
+profileForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Devi prima accedere al tuo account.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({
+      name: document.getElementById("profileName").value,
+      city: document.getElementById("profileCity").value,
+      age: Number(document.getElementById("profileAge").value),
+      description: document.getElementById("profileDescription").value
+    })
+    .eq("user_id", user.id);
+
+  if (error) {
+    alert("Errore: " + error.message);
+  } else {
+    alert("Profilo aggiornato correttamente!");
   }
 });
 </script>
