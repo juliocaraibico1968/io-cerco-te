@@ -147,6 +147,9 @@ loginForm.addEventListener("submit", async function(event) {
     alert("Errore di accesso: " + error.message);
   } else {
     alert("Accesso effettuato correttamente!");
+document.getElementById("areaPersonale").style.display = "block";
+document.getElementById("accesso").style.display = "none";
+document.getElementById("iscriviti").style.display = "none";
   }
 });
 </script>
