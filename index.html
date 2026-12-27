@@ -190,6 +190,50 @@ profileForm.addEventListener("submit", async function(event) {
     alert("Profilo aggiornato correttamente!");
   }
 });
+  // MOSTRA GLI ANNUNCI
+const sezioneAnnunci = document.createElement("section");
+sezioneAnnunci.id = "annunci";
+sezioneAnnunci.innerHTML = `
+  <h2>Annunci e incontri</h2>
+  <div id="listaAnnunci">Caricamento annunci...</div>
+`;
+
+document.body.appendChild(sezioneAnnunci);
+
+async function caricaAnnunci() {
+  const lista = document.getElementById("listaAnnunci");
+
+  const { data, error } = await supabaseClient
+    .from("announcements")
+    .select("title, description, type")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    lista.textContent = "Accedi per visualizzare gli annunci.";
+    return;
+  }
+
+  lista.replaceChildren();
+
+  if (!data || data.length === 0) {
+    lista.textContent = "Non ci sono ancora annunci.";
+    return;
+  }
+
+  data.forEach(annuncio => {
+    const scheda = document.createElement("article");
+    const titolo = document.createElement("h3");
+    const descrizione = document.createElement("p");
+
+    titolo.textContent = annuncio.title || "Annuncio";
+    descrizione.textContent = annuncio.description || "";
+
+    scheda.append(titolo, descrizione);
+    lista.appendChild(scheda);
+  });
+}
+
+caricaAnnunci();
 </script>
 </body>
 </html>
