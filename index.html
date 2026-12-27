@@ -232,8 +232,65 @@ async function caricaAnnunci() {
     lista.appendChild(scheda);
   });
 }
+// MODULO PER PUBBLICARE ANNUNCI
+const areaPersonale = document.getElementById("areaPersonale");
 
+const moduloAnnuncio = document.createElement("section");
+
+moduloAnnuncio.innerHTML = `
+  <h3>Pubblica un annuncio</h3>
+
+  <form id="annuncioForm">
+    <input
+      id="annuncioTitolo"
+      type="text"
+      placeholder="Titolo dell'annuncio"
+      required
+    >
+
+    <textarea
+      id="annuncioDescrizione"
+      placeholder="Descrivi l'incontro che cerchi"
+      required
+    ></textarea>
+
+    <button type="submit">Pubblica annuncio</button>
+  </form>
+`;
+
+areaPersonale.appendChild(moduloAnnuncio);
+
+document.getElementById("annuncioForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    alert("Devi prima accedere.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("announcements")
+    .insert({
+      user_id: user.id,
+      title: document.getElementById("annuncioTitolo").value,
+      description: document.getElementById("annuncioDescrizione").value,
+      type: "INCONTRO",
+      is_private: false
+    });
+
+  if (error) {
+    alert("Errore nella pubblicazione: " + error.message);
+  } else {
+    alert("Annuncio pubblicato correttamente!");
+    document.getElementById("annuncioForm").reset();
+    caricaAnnunci();
+  }
+});
 caricaAnnunci();
+  
 </script>
 </body>
 </html>
