@@ -290,7 +290,23 @@ document.getElementById("annuncioForm").addEventListener("submit", async functio
   }
 });
 caricaAnnunci();
-  
+  // PULSANTE ESCI
+const logoutButton = document.getElementById("logoutButton");
+
+logoutButton.addEventListener("click", async function() {
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("Errore durante l'uscita: " + error.message);
+    return;
+  }
+
+  document.getElementById("areaPersonale").style.display = "none";
+  document.getElementById("accesso").style.display = "block";
+  document.getElementById("iscriviti").style.display = "block";
+
+  alert("Sei uscito correttamente!");
+});
 </script>
 </body>
 </html>
