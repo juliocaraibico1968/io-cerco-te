@@ -198,7 +198,7 @@ sezioneAnnunci.innerHTML = `
   <div id="listaAnnunci">Caricamento annunci...</div>
 `;
 
-document.body.appendChild(sezioneAnnunci);
+document.body.insertBefore(sezioneAnnunci, document.querySelector("footer"));
 
 async function caricaAnnunci() {
   const lista = document.getElementById("listaAnnunci");
