@@ -302,6 +302,8 @@ logoutButton.addEventListener("click", async function() {
   }
 
   document.getElementById("areaPersonale").style.display = "none";
+  document.getElementById("loginForm").reset();
+document.getElementById("loginPassword").value = "";
   document.getElementById("accesso").style.display = "block";
   document.getElementById("iscriviti").style.display = "block";
 
