@@ -259,7 +259,12 @@ moduloAnnuncio.innerHTML = `
       placeholder="Titolo dell'annuncio"
       required
     >
-
+<select id="annuncioTipo" required>
+  <option value="AMICIZIA">Cerco amicizia</option>
+  <option value="INCONTRO">Cerco un incontro</option>
+  <option value="RELAZIONE">Cerco una relazione</option>
+  <option value="ALTRO">Altro</option>
+</select>
     <textarea
       id="annuncioDescrizione"
       placeholder="Descrivi l'incontro che cerchi"
@@ -289,7 +294,7 @@ document.getElementById("annuncioForm").addEventListener("submit", async functio
       user_id: user.id,
       title: document.getElementById("annuncioTitolo").value,
       description: document.getElementById("annuncioDescrizione").value,
-      type: "INCONTRO",
+      type: document.getElementById("annuncioTipo").value,
       is_private: false
     });
 
