@@ -158,6 +158,18 @@ loginForm.addEventListener("submit", async function(event) {
     alert("Accesso effettuato correttamente!");
 document.getElementById("areaPersonale").style.display = "block";
 document.getElementById("accesso").style.display = "none";
+    const { data: profilo, error: erroreProfilo } = await supabaseClient
+  .from("profiles")
+  .select("name, city, age, description")
+  .eq("user_id", (await supabaseClient.auth.getUser()).data.user.id)
+  .maybeSingle();
+
+if (!erroreProfilo && profilo) {
+  document.getElementById("profileName").value = profilo.name || "";
+  document.getElementById("profileCity").value = profilo.city || "";
+  document.getElementById("profileAge").value = profilo.age || "";
+  document.getElementById("profileDescription").value = profilo.description || "";
+}
 document.getElementById("iscriviti").style.display = "none";
   }
 });
