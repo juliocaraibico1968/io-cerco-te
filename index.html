@@ -216,10 +216,10 @@ document.body.insertBefore(sezioneAnnunci, document.querySelector("footer"));
 
 async function caricaAnnunci() {
   const lista = document.getElementById("listaAnnunci");
-
+const { data: { user } } = await supabaseClient.auth.getUser();
   const { data, error } = await supabaseClient
     .from("announcements")
-    .select("title, description, type")
+    .select("id, user_id, title, description, type")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -255,6 +255,27 @@ annunciFiltrati.forEach(annuncio => {
     descrizione.textContent = annuncio.description || "";
 
     scheda.append(titolo, descrizione);
+  if (annuncio.user_id === user.id) {
+  const elimina = document.createElement("button");
+  elimina.textContent = "Elimina";
+  elimina.addEventListener("click", async () => {
+    if (!confirm("Vuoi eliminare questo annuncio?")) return;
+
+    const { error } = await supabaseClient
+      .from("announcements")
+      .delete()
+      .eq("id", annuncio.id)
+      .eq("user_id", user.id);
+
+    if (error) {
+      alert("Errore: " + error.message);
+    } else {
+      alert("Annuncio eliminato!");
+      caricaAnnunci();
+    }
+  });
+  scheda.appendChild(elimina);
+}
     lista.appendChild(scheda);
   });
 }
