@@ -207,7 +207,9 @@ const sezioneAnnunci = document.createElement("section");
 sezioneAnnunci.id = "annunci";
 sezioneAnnunci.innerHTML = `
   <h2>Annunci e incontri</h2>
+  <input id="cercaAnnunci" type="text" placeholder="Cerca un annuncio...">
   <div id="listaAnnunci">Caricamento annunci...</div>
+  
 `;
 
 document.body.insertBefore(sezioneAnnunci, document.querySelector("footer"));
@@ -232,7 +234,19 @@ async function caricaAnnunci() {
     return;
   }
 
-  data.forEach(annuncio => {
+  const parola = document.getElementById("cercaAnnunci").value.trim().toLowerCase();
+
+const annunciFiltrati = data.filter(annuncio =>
+  (annuncio.title || "").toLowerCase().includes(parola) ||
+  (annuncio.description || "").toLowerCase().includes(parola)
+);
+
+if (annunciFiltrati.length === 0) {
+  lista.textContent = "Nessun annuncio trovato.";
+  return;
+}
+
+annunciFiltrati.forEach(annuncio => {
     const scheda = document.createElement("article");
     const titolo = document.createElement("h3");
     const descrizione = document.createElement("p");
