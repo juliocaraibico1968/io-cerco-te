@@ -202,6 +202,83 @@ profileForm.addEventListener("submit", async function(event) {
     alert("Profilo aggiornato correttamente!");
   }
 });
+  // RICERCA PERSONE
+const sezionePersone = document.createElement("section");
+sezionePersone.id = "ricercaPersone";
+sezionePersone.innerHTML = `
+  <h2>Cerca persone</h2>
+  <input id="cercaCitta" type="text" placeholder="Cerca per città">
+  <input id="etaMin" type="number" placeholder="Età minima">
+  <input id="etaMax" type="number" placeholder="Età massima">
+  <select id="cercaGenere">
+    <option value="">Tutti i generi</option>
+    <option value="Uomo">Uomo</option>
+    <option value="Donna">Donna</option>
+    <option value="Persona transgender">Persona transgender</option>
+  </select>
+  <div id="risultatiPersone">Caricamento...</div>
+`;
+
+document.body.insertBefore(
+  sezionePersone,
+  document.getElementById("annunci")
+);
+
+async function cercaPersone() {
+  const risultati = document.getElementById("risultatiPersone");
+  const { data, error } = await supabaseClient
+    .from("public_profiles")
+    .select("name, city, age, gender, looking_for, description, photo_url, country");
+
+  if (error) {
+    risultati.textContent = "Errore nel caricamento dei profili.";
+    return;
+  }
+
+  const citta = document.getElementById("cercaCitta").value.trim().toLowerCase();
+  const min = Number(document.getElementById("etaMin").value) || 0;
+  const max = Number(document.getElementById("etaMax").value) || 150;
+  const genere = document.getElementById("cercaGenere").value;
+
+  const filtrati = data.filter(p =>
+    (!citta || (p.city || "").toLowerCase().includes(citta)) &&
+    (!p.age || (p.age >= min && p.age <= max)) &&
+    (!genere || p.gender === genere)
+  );
+
+  risultati.replaceChildren();
+
+  if (filtrati.length === 0) {
+    risultati.textContent = "Nessun profilo trovato.";
+    return;
+  }
+
+  filtrati.forEach(p => {
+    const scheda = document.createElement("article");
+    const nome = document.createElement("h3");
+    const dettagli = document.createElement("p");
+
+    nome.textContent = p.name || "Profilo";
+    dettagli.textContent =
+      (p.city || "") + " - " + (p.age || "") + " anni - " + (p.gender || "");
+
+    scheda.append(nome, dettagli);
+
+    if (p.description) {
+      const descrizione = document.createElement("p");
+      descrizione.textContent = p.description;
+      scheda.appendChild(descrizione);
+    }
+
+    risultati.appendChild(scheda);
+  });
+}
+
+["cercaCitta", "etaMin", "etaMax", "cercaGenere"].forEach(id => {
+  document.getElementById(id).addEventListener("input", cercaPersone);
+});
+
+cercaPersone();
   // MOSTRA GLI ANNUNCI
 const sezioneAnnunci = document.createElement("section");
 sezioneAnnunci.id = "annunci";
@@ -362,6 +439,7 @@ document.getElementById("loginPassword").value = "";
 
   alert("Sei uscito correttamente!");
 });
+  
 </script>
 </body>
 </html>
